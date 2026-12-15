@@ -2,6 +2,7 @@
 
 #include "PlayerFactory.h"
 
+#include <cstddef>
 #include <ostream>
 
 void GameView::Draw(const GameModel& model, std::ostream& output) const
@@ -36,6 +37,50 @@ void GameView::DrawShop(const GameModel& model, std::ostream& output) const
     }
 
     output << "1-5: Buy  R: Reroll(" << Tower::RerollCost
-        << "G)  L: Lock  0: Leave\n";
+        << "G)  L: Lock  F: Formation  0: Leave\n";
+    output << "> ";
+}
+
+void GameView::DrawFormation(const GameModel& model, int next_floor, std::ostream& output) const
+{
+    const Party::PlayerList& party = model.GetParty().GetMembers();
+    const Party::PlayerList& bench = model.GetBench();
+
+    output << "\n=== Formation ===\n";
+    output << "Next floor: " << next_floor
+        << "  Party: " << party.size() << "/" << Party::GetDeployLimit(next_floor)
+        << "  Bench: " << bench.size() << "/8\n";
+
+    output << "[Party]\n";
+    if (party.empty())
+    {
+        output << "(empty)\n";
+    }
+    else
+    {
+        for (std::size_t i = 0; i < party.size(); ++i)
+        {
+            output << "p" << (i + 1) << ": " << party[i]->GetName()
+                << "  Star " << party[i]->GetStar()
+                << "  (" << party[i]->GetCost() << "G)\n";
+        }
+    }
+
+    output << "[Bench]\n";
+    if (bench.empty())
+    {
+        output << "(empty)\n";
+    }
+    else
+    {
+        for (std::size_t i = 0; i < bench.size(); ++i)
+        {
+            output << "b" << (i + 1) << ": " << bench[i]->GetName()
+                << "  Star " << bench[i]->GetStar()
+                << "  (" << bench[i]->GetCost() << "G)\n";
+        }
+    }
+
+    output << "b1-b8: Deploy  p1-p5: Return  0: Back\n";
     output << "> ";
 }
