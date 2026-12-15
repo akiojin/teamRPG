@@ -1,5 +1,4 @@
 #include "FloorController.h"
-
 #include "Shop.h"
 
 FloorController::FloorController(FloorModel& model, const FloorView& view)
@@ -13,7 +12,7 @@ void FloorController::ShowCurrentFloor(std::ostream& output) const
 }
 
 bool FloorController::RecordBattleResult(bool won, std::ostream& output)
-{
+{ 
     const bool recorded = model_.RecordBattleResult(won);
     if (recorded && model_.CurrentPhase() == FloorModel::Phase::Cleared)
     {
