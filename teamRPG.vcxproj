@@ -123,23 +123,43 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="EnemyData.cpp" />
+    <ClCompile Include="Enemy.cpp" />
+    <ClCompile Include="Angels.cpp" />
+    <ClCompile Include="EnemyFactory.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="GameController.cpp" />
     <ClCompile Include="GameModel.cpp" />
     <ClCompile Include="GameView.cpp" />
-    <ClCompile Include="Item.cpp" />
-    <ClCompile Include="PlayerData.cpp" />
+    <ClCompile Include="Player.cpp" />
+    <ClCompile Include="PlayerFactory.cpp" />
+    <ClCompile Include="Shop.cpp" />
+    <ClCompile Include="Skill.cpp" />
     <ClCompile Include="teamRPG.cpp" />
+    <ClCompile Include="ExpMoneyData.cpp" />
+    <ClCompile Include="FloorController.cpp" />
+    <ClCompile Include="FloorModel.cpp" />
+    <ClCompile Include="FloorView.cpp" />
+    <ClCompile Include="Attack.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Enemy.h" />
     <ClInclude Include="EnemyData.h" />
+    <ClInclude Include="Angels.h" />
+    <ClInclude Include="EnemyFactory.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameController.h" />
     <ClInclude Include="GameModel.h" />
     <ClInclude Include="GameView.h" />
-    <ClInclude Include="Item.h" />
+    <ClInclude Include="Player.h" />
     <ClInclude Include="PlayerData.h" />
+    <ClInclude Include="PlayerFactory.h" />
+    <ClInclude Include="Shop.h" />
+    <ClInclude Include="Skill.h" />
+    <ClInclude Include="ExpMoneyData.h" />
+    <ClInclude Include="FloorController.h" />
+    <ClInclude Include="FloorModel.h" />
+    <ClInclude Include="FloorView.h" />
+    <ClInclude Include="Attack.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

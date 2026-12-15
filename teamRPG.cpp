@@ -1,11 +1,16 @@
 ﻿// teamRPG.cpp : このファイルには 'main' 関数が含まれています。プログラム実行の開始と終了がそこで行われます。
 //
 
+#include "FloorController.h"
+
 #include <iostream>
 
 int main()
 {
-    std::cout << "Hello World!\n";
+    FloorModel model;
+    FloorView view;
+    FloorController floor(model, view);
+    floor.ShowCurrentFloor(std::cout);
 }
 
 // プログラムの実行: Ctrl + F5 または [デバッグ] > [デバッグなしで開始] メニュー
