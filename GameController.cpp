@@ -2,6 +2,7 @@
 
 #include "PlayerFactory.h"
 
+#define NOMINMAX
 #include <Windows.h>
 
 #include <algorithm>
