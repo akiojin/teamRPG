@@ -130,7 +130,6 @@
   <ItemGroup>
     <ClCompile Include="Angels.cpp" />
     <ClCompile Include="Enemy.cpp" />
-    <ClCompile Include="Angels.cpp" />
     <ClCompile Include="EnemyFactory.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="GameController.cpp" />
@@ -153,7 +152,6 @@
     <ClInclude Include="Angels.h" />
     <ClInclude Include="Enemy.h" />
     <ClInclude Include="EnemyData.h" />
-    <ClInclude Include="Angels.h" />
     <ClInclude Include="EnemyFactory.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameController.h" />
