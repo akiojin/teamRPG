@@ -1,4 +1,4 @@
-#include "Angels.h"
+﻿#include "Angels.h"
 #include <algorithm>
 namespace {
 using T = EffectType;

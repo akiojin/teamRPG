@@ -54,6 +54,7 @@ FloorModel::Phase FloorController::Run(
             break;
         case Phase::Shop:
             shop.Open(model_.CurrentFloor());
+            view_.ShowShop(output, shop.GetOddsFloor());
             visitShop(shop);
             LeaveShop(output);
             break;

@@ -2,15 +2,66 @@
 //
 
 #include "FloorController.h"
+#include "Shop.h"
 
+#include <Windows.h>
 #include <iostream>
+#include <stdexcept>
 
 int main()
 {
     FloorModel model;
     FloorView view;
     FloorController floor(model, view);
-    floor.ShowCurrentFloor(std::cout);
+    Tower::UnitPool pool;
+    Tower::Shop shop(pool, 0);
+
+    // Temporary keyboard input for testing battle and shop transitions.
+    const HANDLE consoleInput = GetStdHandle(STD_INPUT_HANDLE);
+    auto waitForSpace = [consoleInput, spaceDown = false](const char* prompt) mutable
+    {
+        std::cout << prompt << std::endl;
+
+        INPUT_RECORD input{};
+        DWORD eventsRead = 0;
+        while (ReadConsoleInputW(consoleInput, &input, 1, &eventsRead))
+        {
+            if (input.EventType != KEY_EVENT || input.Event.KeyEvent.wVirtualKeyCode != VK_SPACE)
+            {
+                continue;
+            }
+
+            const bool wasDown = spaceDown;
+            spaceDown = input.Event.KeyEvent.bKeyDown != FALSE;
+            if (spaceDown && !wasDown)
+            {
+                return;
+            }
+        }
+
+        throw std::runtime_error("Could not read console input.");
+    };
+
+    const auto runTestBattle = [&waitForSpace](int)
+    {
+        waitForSpace("[Test] Press Space to win this battle.");
+        return true;
+    };
+    const auto visitTestShop = [&waitForSpace](Tower::Shop&)
+    {
+        waitForSpace("[Test] Press Space to leave the shop.");
+    };
+
+    try
+    {
+        const auto result = floor.Run(shop, runTestBattle, visitTestShop, std::cout);
+        return result == FloorModel::Phase::Cleared ? 0 : 1;
+    }
+    catch (const std::runtime_error& error)
+    {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
 }
 
 // プログラムの実行: Ctrl + F5 または [デバッグ] > [デバッグなしで開始] メニュー
