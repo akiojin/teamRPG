@@ -136,6 +136,7 @@
     <ClCompile Include="Skill.cpp" />
     <ClCompile Include="teamRPG.cpp" />
     <ClCompile Include="ExpMoneyData.cpp" />
+    <ClCompile Include="Party.cpp" />
     <ClCompile Include="FloorController.cpp" />
     <ClCompile Include="FloorModel.cpp" />
     <ClCompile Include="FloorView.cpp" />
@@ -156,6 +157,7 @@
     <ClInclude Include="Shop.h" />
     <ClInclude Include="Skill.h" />
     <ClInclude Include="ExpMoneyData.h" />
+    <ClInclude Include="Party.h" />
     <ClInclude Include="FloorController.h" />
     <ClInclude Include="FloorModel.h" />
     <ClInclude Include="FloorView.h" />
