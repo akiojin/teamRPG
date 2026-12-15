@@ -2,10 +2,14 @@
 
 #include "PlayerFactory.h"
 
+#define NOMINMAX
 #include <Windows.h>
 
+#include <algorithm>
+#include <cstddef>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 
 GameController::GameController()
     : floorcontroller(floormodel, floorview)
@@ -61,10 +65,21 @@ void GameController::VisitShop(Tower::Shop& shop)
 
         if (command == '0')
         {
+            if (gamemodel.GetParty().GetMembers().empty() &&
+                !gamemodel.GetBench().empty())
+            {
+                std::cout << "Party is empty. Press F to deploy.\n";
+                continue;
+            }
+
             return;
         }
 
-        if (command >= '1' && command <= '5')
+        if (command == 'F' || command == 'f')
+        {
+            VisitFormation();
+        }
+        else if (command >= '1' && command <= '5')
         {
             const int slot = command - '1';
             const int before = gamemodel.GetExpMoneyData().GetMoney();
@@ -121,6 +136,61 @@ void GameController::VisitShop(Tower::Shop& shop)
         {
             shop.ToggleLock();
             std::cout << "Lock: " << (shop.IsLocked() ? "ON" : "OFF") << '\n';
+        }
+        else
+        {
+            std::cout << "Invalid command.\n";
+        }
+    }
+}
+
+void GameController::VisitFormation()
+{
+    const int next_floor = std::min(floormodel.CurrentFloor() + 1, FloorModel::LastFloor);
+
+    while (true)
+    {
+        gameview.DrawFormation(gamemodel, next_floor, std::cout);
+        std::cout.flush();
+
+        std::string command;
+        if (!(std::cin >> command))
+        {
+            return;
+        }
+
+        if (command == "0")
+        {
+            return;
+        }
+
+        if (command.size() != 2 || command[1] < '1' || command[1] > '8')
+        {
+            std::cout << "Invalid command.\n";
+            continue;
+        }
+
+        const std::size_t index = static_cast<std::size_t>(command[1] - '1');
+
+        if (command[0] == 'b' || command[0] == 'B')
+        {
+            const bool deployed = gamemodel.GetParty().DeployFromBench(
+                gamemodel.GetBench(), index, next_floor);
+
+            std::cout << (deployed ? "Deployed.\n" : "Cannot deploy.\n");
+        }
+        else if (command[0] == 'p' || command[0] == 'P')
+        {
+            if (gamemodel.GetBench().size() >= 8)
+            {
+                std::cout << "Bench is full.\n";
+                continue;
+            }
+
+            const bool returned = gamemodel.GetParty().ReturnToBench(
+                gamemodel.GetBench(), index);
+
+            std::cout << (returned ? "Returned to bench.\n" : "Cannot return.\n");
         }
         else
         {

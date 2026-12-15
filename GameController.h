@@ -22,6 +22,9 @@ private:
     // FloorController の visitShop として呼ばれるショップ操作。
     void VisitShop(Tower::Shop& shop);
 
+    // ベンチと出撃枠を入れ替える編成操作。
+    void VisitFormation();
+
     void WaitForSpace(const char* prompt);
 
     // ベンチに空きがあるか。合成判定はまだ入れていない。
