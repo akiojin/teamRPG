@@ -35,6 +35,7 @@ public:
         int corrosion = 0; // 腐食の蓄積。自分のターン開始時にダメージを受ける
         int infection = 0; // 侵食率（％）。100になると行動できない
         int trapped = 0;   // 取り込みの残りターン。0より大きい間は行動できない
+        bool defending = false; // 防御中。次の自分のターン開始まで受けるダメージ半減
     };
 
     // members は出撃中の味方（ベンチは含めない）。enemy はこの階層の敵1体。
@@ -70,6 +71,9 @@ public:
 
     // 捕縛中にもがく。捕縛の耐久を自分の攻撃力分だけ減らす。
     bool PlayerStruggle(std::size_t fighterIndex);
+
+    // 防御する。次の自分のターン開始まで、敵から受けるダメージが半分になる。
+    bool PlayerDefend(std::size_t fighterIndex);
 
     // 敵のターン。Enemy::Act() の結果を味方へ適用する。
     void EnemyTurn();

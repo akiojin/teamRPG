@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ExpMoneyData.h"
+#include "Item.h"
 #include "Party.h"
 #include "Player.h"
 #include "Shop.h"
@@ -24,10 +25,14 @@ public:
     ExpMoneyData& GetExpMoneyData();
     const ExpMoneyData& GetExpMoneyData() const;
 
+    ItemBag& GetItemBag();
+    const ItemBag& GetItemBag() const;
+
 private:
     Tower::UnitPool unitpool;
     Tower::Shop shop;
     Party party;
     Party::PlayerList bench;
     ExpMoneyData expmoneydata;
+    ItemBag itembag;
 };

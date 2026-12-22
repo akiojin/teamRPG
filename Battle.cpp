@@ -63,6 +63,7 @@ bool Battle::BeginFighterTurn(std::size_t fighterIndex)
     {
         return false;
     }
+    fighter.defending = false; // 防御は次の自分のターン開始まで
 
     if (fighter.corrosion > 0)
     {
@@ -167,6 +168,19 @@ bool Battle::PlayerStruggle(std::size_t fighterIndex)
     return true;
 }
 
+bool Battle::PlayerDefend(std::size_t fighterIndex)
+{
+    if (IsFinished() || fighterIndex >= mFighters.size() ||
+        !IsAlive(mFighters[fighterIndex]) || mFighters[fighterIndex].bind > 0)
+    {
+        return false;
+    }
+    FighterState& fighter = mFighters[fighterIndex];
+    fighter.defending = true;
+    AddLog(fighter.player->GetName() + " は防御の構えを取った。");
+    return true;
+}
+
 void Battle::EnemyTurn()
 {
     if (IsFinished())
@@ -248,10 +262,15 @@ void Battle::ApplyEffects(const ActionResult& action)
         case EffectType::Damage:
         {
             const int before = player.GetHp();
-            player.TakeDamage(effect.value);
+            // 防御中はダメージ半減（端数切り捨て、最低1）。
+            const int value = fighter.defending
+                                  ? std::max(1, effect.value / 2)
+                                  : effect.value;
+            player.TakeDamage(value);
             const int dealt = before - player.GetHp();
             AddLog(player.GetName() + " は " + std::to_string(dealt) +
-                   " ダメージを受けた。");
+                   " ダメージを受けた。" +
+                   (fighter.defending ? "（防御で軽減）" : ""));
             // HP吸収などの敵側の反応（アルミサエル）に実ダメージを通知する。
             mEnemy->NotifyDamageDealt(effect.targetId, dealt);
             if (player.IsDead())

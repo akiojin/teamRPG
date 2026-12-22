@@ -1,14 +1,16 @@
 #include <cstdlib>
 #include "GameController.h"
+
+#include "BattleController.h"
 #include "PlayerFactory.h"
-#define NOMINMAX
-#include <Windows.h>
+#include "Item.h"
+#include <random>
+
 #include <algorithm>
 #include <cstddef>
 #include <iostream>
 #include <stdexcept>
 #include <string>
-
 
 GameController::GameController()
     : floorcontroller(floormodel, floorview)
@@ -24,6 +26,18 @@ void GameController::Init()
 
     // 開始時の所持金。
     gamemodel.GetExpMoneyData().AddMoney(15);
+    // 開始時のアイテム（仮）。
+    gamemodel.GetItemBag().Get_Item(ITEM_HP_POTION, 2);
+    gamemodel.GetItemBag().Get_Item(ITEM_MP_POTION, 1);
+
+    // 初期パーティ。1階の出撃上限（2人）に合わせて初号機と零号機を出撃させる。
+    if (gamemodel.GetParty().GetMembers().empty() && gamemodel.GetBench().empty())
+    {
+        gamemodel.GetBench().push_back(PlayerFactory::CreatePlayer(1)); // 初号機
+        gamemodel.GetBench().push_back(PlayerFactory::CreatePlayer(2)); // 零号機
+        gamemodel.GetParty().DeployFromBench(gamemodel.GetBench(), 0, 1);
+        gamemodel.GetParty().DeployFromBench(gamemodel.GetBench(), 0, 1);
+    }
     initialized = true;
 }
 
@@ -31,7 +45,7 @@ void GameController::Update()
 {
     floorcontroller.Run(
         gamemodel.GetShop(),
-        [this](int floor) { return RunTestBattle(floor); },
+        [this](int floor) { return RunBattle(floor); },
         [this](Tower::Shop& shop) { VisitShop(shop); },
         std::cout);
 }
@@ -42,10 +56,34 @@ void GameController::Draw()
     floorcontroller.ShowCurrentFloor(std::cout);
 }
 
-bool GameController::RunTestBattle(int floor)
+bool GameController::RunBattle(int floor)
 {
-    std::cout << "Floor " << floor << " boss battle.\n";
-    WaitForSpace("[Test] Press Space to win this battle.");
+    BattleController battle;
+    const bool won = battle.Run(gamemodel.GetParty().GetMembers(), floor,
+                                gamemodel.GetItemBag(),
+                                gamemodel.GetExpMoneyData(), std::cin, std::cout);
+    if (!won)
+    {
+        return false;
+    }
+
+    // 勝利報酬と回復（どちらも仮の値）。
+    const int reward = 4 + floor;
+    gamemodel.GetExpMoneyData().AddMoney(reward);
+    std::cout << reward << "G を手に入れた。\n";
+    for (const auto& member : gamemodel.GetParty().GetMembers())
+    {
+        member->HealHp(member->GetMaxHp() / 2);
+        member->HealMp(member->GetMaxMp());
+    }
+    std::cout << "出撃中の味方のHPが半分、MPが全回復した。\n";
+    // ボスドロップ（ItemBag 側で所持アイテムに追加される）。
+    static std::mt19937 rng{ std::random_device{}() };
+    const enum_item drop = gamemodel.GetItemBag().GetBossDrop(floor, rng);
+    if (drop != ITEM_NONE)
+    {
+        std::cout << Item::GetData(drop).GetName() << " を手に入れた。\n";
+    }
     return true;
 }
 
@@ -197,35 +235,6 @@ void GameController::VisitFormation()
             std::cout << "Invalid command.\n";
         }
     }
-}
-
-void GameController::WaitForSpace(const char* prompt)
-{
-    const HANDLE console_input = GetStdHandle(STD_INPUT_HANDLE);
-
-    std::cout << prompt << std::endl;
-
-    INPUT_RECORD input{};
-    DWORD events_read = 0;
-
-    while (ReadConsoleInputW(console_input, &input, 1, &events_read))
-    {
-        if (input.EventType != KEY_EVENT ||
-            input.Event.KeyEvent.wVirtualKeyCode != VK_SPACE)
-        {
-            continue;
-        }
-
-        const bool was_down = space_down;
-        space_down = input.Event.KeyEvent.bKeyDown != FALSE;
-
-        if (space_down && !was_down)
-        {
-            return;
-        }
-    }
-
-    throw std::runtime_error("Could not read console input.");
 }
 
 bool GameController::CanReceive(Tower::UnitId) const
