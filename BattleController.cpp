@@ -161,7 +161,9 @@ bool BattleController::Run(const Party::PlayerList& members, int floor,
                         if (acted)
                         {
                             output << Item::GetData(item).GetName()
-                                   << " を使った。\n";
+                                << " を使った。\n";
+                            output << player.GetName() << " のHP "
+                                << player.GetHp() << "/" << player.GetMaxHp() << "\n";
                         }
                     }
                 }
