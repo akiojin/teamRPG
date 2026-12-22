@@ -29,10 +29,20 @@ void GameController::Init()
 
 void GameController::Update()
 {
+    Tower::Shop& shop = gamemodel.GetShop();
+    //  ゲーム開始時にショップを開く
+    shop.Open(0);
+    VisitShop(shop, 1);
+
     floorcontroller.Run(
         gamemodel.GetShop(),
         [this](int floor) { return RunTestBattle(floor); },
-        [this](Tower::Shop& shop) { VisitShop(shop); },
+        [this](Tower::Shop& shop)
+        {
+            const int target_floor =
+                std::min(floormodel.CurrentFloor() + 1, FloorModel::LastFloor);
+            VisitShop(shop,target_floor);
+        },
         std::cout);
 }
 
@@ -49,7 +59,7 @@ bool GameController::RunTestBattle(int floor)
     return true;
 }
 
-void GameController::VisitShop(Tower::Shop& shop)
+void GameController::VisitShop(Tower::Shop& shop,int target_floor)
 {
     while (true)
     {
@@ -77,7 +87,7 @@ void GameController::VisitShop(Tower::Shop& shop)
 
         if (command == 'F' || command == 'f')
         {
-            VisitFormation();
+            VisitFormation(target_floor);
         }
         else if (command >= '1' && command <= '5')
         {
@@ -144,13 +154,13 @@ void GameController::VisitShop(Tower::Shop& shop)
     }
 }
 
-void GameController::VisitFormation()
+void GameController::VisitFormation(int target_floor)
 {
-    const int next_floor = std::min(floormodel.CurrentFloor() + 1, FloorModel::LastFloor);
+    
 
     while (true)
     {
-        gameview.DrawFormation(gamemodel, next_floor, std::cout);
+        gameview.DrawFormation(gamemodel, target_floor, std::cout);
         std::cout.flush();
 
         std::string command;
@@ -175,7 +185,7 @@ void GameController::VisitFormation()
         if (command[0] == 'b' || command[0] == 'B')
         {
             const bool deployed = gamemodel.GetParty().DeployFromBench(
-                gamemodel.GetBench(), index, next_floor);
+                gamemodel.GetBench(), index, target_floor);
 
             std::cout << (deployed ? "Deployed.\n" : "Cannot deploy.\n");
         }

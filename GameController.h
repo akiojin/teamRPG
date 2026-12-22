@@ -20,10 +20,10 @@ private:
     bool RunTestBattle(int floor);
 
     // FloorController の visitShop として呼ばれるショップ操作。
-    void VisitShop(Tower::Shop& shop);
+    void VisitShop(Tower::Shop& shop,int target_floor);
 
     // ベンチと出撃枠を入れ替える編成操作。
-    void VisitFormation();
+    void VisitFormation(int target_floor);
 
     void WaitForSpace(const char* prompt);
 
