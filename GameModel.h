@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ExpMoneyData.h"
+#include "Bench.h"
 #include "Item.h"
 #include "Party.h"
 #include "Player.h"
@@ -19,8 +20,8 @@ public:
     Party& GetParty();
     const Party& GetParty() const;
 
-    Party::PlayerList& GetBench();
-    const Party::PlayerList& GetBench() const;
+    Bench& GetBench();
+    const Bench& GetBench() const;
 
     ExpMoneyData& GetExpMoneyData();
     const ExpMoneyData& GetExpMoneyData() const;
@@ -32,7 +33,7 @@ private:
     Tower::UnitPool unitpool;
     Tower::Shop shop;
     Party party;
-    Party::PlayerList bench;
+    Bench bench;
     ExpMoneyData expmoneydata;
     ItemBag itembag;
 };

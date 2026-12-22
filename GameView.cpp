@@ -8,7 +8,7 @@
 void GameView::Draw(const GameModel& model, std::ostream& output) const
 {
     output << "Gold: " << model.GetExpMoneyData().GetMoney()
-        << "  Bench: " << model.GetBench().size() << "/8"
+        << "  Bench: " << model.GetBench().Size() << "/" << Bench::Capacity
         << "  Party: " << model.GetParty().GetMembers().size() << '\n';
 }
 
@@ -44,12 +44,12 @@ void GameView::DrawShop(const GameModel& model, std::ostream& output) const
 void GameView::DrawFormation(const GameModel& model, int next_floor, std::ostream& output) const
 {
     const Party::PlayerList& party = model.GetParty().GetMembers();
-    const Party::PlayerList& bench = model.GetBench();
+    const Party::PlayerList& bench = model.GetBench().GetMembers();
 
     output << "\n=== Formation ===\n";
     output << "Next floor: " << next_floor
         << "  Party: " << party.size() << "/" << Party::GetDeployLimit(next_floor)
-        << "  Bench: " << bench.size() << "/8\n";
+        << "  Bench: " << bench.size() << "/" << Bench::Capacity << "\n";
 
     output << "[Party]\n";
     if (party.empty())
