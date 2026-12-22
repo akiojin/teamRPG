@@ -27,12 +27,12 @@ const Party& GameModel::GetParty() const
     return party;
 }
 
-Party::PlayerList& GameModel::GetBench()
+Bench& GameModel::GetBench()
 {
     return bench;
 }
 
-const Party::PlayerList& GameModel::GetBench() const
+const Bench& GameModel::GetBench() const
 {
     return bench;
 }

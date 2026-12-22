@@ -5,8 +5,6 @@
 
 namespace
 {
-    constexpr std::size_t BenchCapacity = 8; // ベンチの枠数（Issue #20）
-
     bool MovePlayer(Party::PlayerList& from, std::size_t index, Party::PlayerList& to)
     {
         if (index >= from.size() || !from[index])
@@ -36,18 +34,37 @@ bool Party::IsFull(int floor) const
     return mMembers.size() >= GetDeployLimit(floor);
 }
 
-bool Party::DeployFromBench(PlayerList& bench, std::size_t benchIndex, int floor)
+bool Party::DeployFromBench(Bench& bench, std::size_t benchIndex, int floor)
 {
-    if (IsFull(floor))
+    if (IsFull(floor) || benchIndex >= bench.Size())
         return false;
 
-    return MovePlayer(bench, benchIndex, mMembers);
+    std::shared_ptr<Player> player = bench.Take(benchIndex);
+    if (!player)
+        return false;
+    mMembers.push_back(std::move(player));
+    return true;
 }
 
-bool Party::ReturnToBench(PlayerList& bench, std::size_t memberIndex)
+bool Party::ReturnToBench(Bench& bench, std::size_t memberIndex)
 {
-    if (bench.size() >= BenchCapacity)
+    if (bench.IsFull() || memberIndex >= mMembers.size())
         return false;
 
-    return MovePlayer(mMembers, memberIndex, bench);
+    std::shared_ptr<Player> player = std::move(mMembers[memberIndex]);
+    mMembers.erase(mMembers.begin() + memberIndex);
+    if (!bench.Add(player))
+    {
+        mMembers.insert(mMembers.begin() + memberIndex, std::move(player));
+        return false;
+    }
+    return true;
+}
+
+bool Party::RemoveMember(std::size_t memberIndex)
+{
+    if (memberIndex >= mMembers.size())
+        return false;
+    mMembers.erase(mMembers.begin() + memberIndex);
+    return true;
 }
