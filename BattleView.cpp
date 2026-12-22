@@ -13,7 +13,7 @@ void BattleView::DrawStatus(const Battle& battle, std::ostream& output) const
     {
         const Battle::FighterState& fighter = fighters[i];
         const Player& player = *fighter.player;
-        output << "  " << (i + 1) << ". " << player.GetName() << " ★"
+        output << "  " << (i + 1) << ". " << player.GetName() << " ★ "
                << player.GetStar() << "  HP " << player.GetHp() << "/"
                << player.GetMaxHp() << "  MP " << player.GetMp() << "/"
                << player.GetMaxMp();
@@ -32,6 +32,10 @@ void BattleView::DrawStatus(const Battle& battle, std::ostream& output) const
         if (fighter.infection > 0)
         {
             output << "  [侵食 " << fighter.infection << "％]";
+        }
+        if (fighter.defending)
+        {
+            output << "  [防御中]";
         }
         if (fighter.trapped > 0)
         {
@@ -60,11 +64,21 @@ void BattleView::DrawCommands(const Battle& battle, std::size_t fighterIndex,
     output << player.GetName() << " の行動を選んでください。\n";
     if (fighter.bind > 0)
     {
-        output << "  0: もがく（捕縛の耐久を " << player.GetAttack() << " 減らす）\n";
+        output << "  1: もがく（捕縛の耐久を " << player.GetAttack() << " 減らす）\n";
         return;
     }
 
-    output << "  0: 通常攻撃\n";
+    output << "  1: 通常攻撃\n";
+    output << "  2: 特殊技\n";
+    output << "  3: アイテム\n";
+    output << "  4: 防御\n";
+}
+
+void BattleView::DrawSkillCommands(const Battle& battle, std::size_t fighterIndex,
+                                   std::ostream& output) const
+{
+    const Player& player = *battle.GetFighters()[fighterIndex].player;
+    output << "【特殊技】\n";
     const auto& skills = player.GetSkillList();
     for (std::size_t i = 0; i < skills.size(); ++i)
     {
@@ -76,6 +90,19 @@ void BattleView::DrawCommands(const Battle& battle, std::size_t fighterIndex,
         }
         output << "\n";
     }
+    output << "  0: 戻る\n";
+}
+
+void BattleView::DrawItemCommands(const ItemBag& bag, std::ostream& output) const
+{
+    output << "【アイテム】\n";
+    for (int i = 0; i < ITEM_COUNT; ++i)
+    {
+        const enum_item item = static_cast<enum_item>(i);
+        output << "  " << (i + 1) << ": " << Item::GetData(item).GetName()
+               << " ×" << bag.GetItemCount(item) << "\n";
+    }
+    output << "  0: 戻る\n";
 }
 
 void BattleView::DrawResult(const Battle& battle, std::ostream& output) const

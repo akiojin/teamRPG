@@ -46,3 +46,12 @@ const ExpMoneyData& GameModel::GetExpMoneyData() const
 {
     return expmoneydata;
 }
+ItemBag& GameModel::GetItemBag()
+{
+    return itembag;
+}
+
+const ItemBag& GameModel::GetItemBag() const
+{
+    return itembag;
+}
