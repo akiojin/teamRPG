@@ -1,15 +1,14 @@
+#include <cstdlib>
 #include "GameController.h"
-
 #include "PlayerFactory.h"
-
 #define NOMINMAX
 #include <Windows.h>
-
 #include <algorithm>
 #include <cstddef>
 #include <iostream>
 #include <stdexcept>
 #include <string>
+
 
 GameController::GameController()
     : floorcontroller(floormodel, floorview)
@@ -72,6 +71,7 @@ void GameController::VisitShop(Tower::Shop& shop)
                 continue;
             }
 
+            std::system("cls");
             return;
         }
 
