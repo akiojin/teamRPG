@@ -4,6 +4,7 @@
 #include "BattleController.h"
 #include "PlayerFactory.h"
 #include "Item.h"
+#include "Synthesis.h"
 #include <random>
 
 #include <algorithm>
@@ -30,23 +31,25 @@ void GameController::Init()
     gamemodel.GetItemBag().Get_Item(ITEM_HP_POTION, 2);
     gamemodel.GetItemBag().Get_Item(ITEM_MP_POTION, 1);
 
-    // 初期パーティ。1階の出撃上限（2人）に合わせて初号機と零号機を出撃させる。
-    if (gamemodel.GetParty().GetMembers().empty() && gamemodel.GetBench().empty())
-    {
-        gamemodel.GetBench().push_back(PlayerFactory::CreatePlayer(1)); // 初号機
-        gamemodel.GetBench().push_back(PlayerFactory::CreatePlayer(2)); // 零号機
-        gamemodel.GetParty().DeployFromBench(gamemodel.GetBench(), 0, 1);
-        gamemodel.GetParty().DeployFromBench(gamemodel.GetBench(), 0, 1);
-    }
     initialized = true;
 }
 
 void GameController::Update()
 {
+    // ゲーム開始時にショップと編成からスタートする（1階の前に買い物できる）。
+    Tower::Shop& shop = gamemodel.GetShop();
+    shop.Open(1);
+    VisitShop(shop, 1);
+
     floorcontroller.Run(
         gamemodel.GetShop(),
         [this](int floor) { return RunBattle(floor); },
-        [this](Tower::Shop& shop) { VisitShop(shop); },
+        [this](Tower::Shop& shop)
+        {
+            const int target_floor =
+                std::min(floormodel.CurrentFloor() + 1, FloorModel::LastFloor);
+            VisitShop(shop, target_floor);
+        },
         std::cout);
 }
 
@@ -87,7 +90,7 @@ bool GameController::RunBattle(int floor)
     return true;
 }
 
-void GameController::VisitShop(Tower::Shop& shop)
+void GameController::VisitShop(Tower::Shop& shop, int target_floor)
 {
     while (true)
     {
@@ -102,10 +105,9 @@ void GameController::VisitShop(Tower::Shop& shop)
 
         if (command == '0')
         {
-            if (gamemodel.GetParty().GetMembers().empty() &&
-                !gamemodel.GetBench().empty())
+            if (gamemodel.GetParty().GetMembers().empty())
             {
-                std::cout << "Party is empty. Press F to deploy.\n";
+                std::cout << "Party is empty. Buy and press F to deploy.\n";
                 continue;
             }
 
@@ -115,7 +117,7 @@ void GameController::VisitShop(Tower::Shop& shop)
 
         if (command == 'F' || command == 'f')
         {
-            VisitFormation();
+            VisitFormation(target_floor);
         }
         else if (command >= '1' && command <= '5')
         {
@@ -133,8 +135,16 @@ void GameController::VisitShop(Tower::Shop& shop)
 
             if (result == Tower::ShopResult::Success)
             {
-                gamemodel.GetBench().push_back(PlayerFactory::CreatePlayer(bought));
+                gamemodel.GetBench().Add(PlayerFactory::CreatePlayer(bought));
                 std::cout << PlayerFactory::GetData(bought).name << " bought.\n";
+                // 購入直後に合成判定（3体そろったら星が上がる）。
+                std::vector<std::string> messages;
+                Synthesis::TrySynthesize(gamemodel.GetParty(),
+                                         gamemodel.GetBench(), messages);
+                for (const std::string& message : messages)
+                {
+                    std::cout << message << "\n";
+                }
             }
             else if (result == Tower::ShopResult::NotEnoughGold)
             {
@@ -182,13 +192,12 @@ void GameController::VisitShop(Tower::Shop& shop)
     }
 }
 
-void GameController::VisitFormation()
+void GameController::VisitFormation(int target_floor)
 {
-    const int next_floor = std::min(floormodel.CurrentFloor() + 1, FloorModel::LastFloor);
 
     while (true)
     {
-        gameview.DrawFormation(gamemodel, next_floor, std::cout);
+        gameview.DrawFormation(gamemodel, target_floor, std::cout);
         std::cout.flush();
 
         std::string command;
@@ -213,13 +222,13 @@ void GameController::VisitFormation()
         if (command[0] == 'b' || command[0] == 'B')
         {
             const bool deployed = gamemodel.GetParty().DeployFromBench(
-                gamemodel.GetBench(), index, next_floor);
+                gamemodel.GetBench(), index, target_floor);
 
             std::cout << (deployed ? "Deployed.\n" : "Cannot deploy.\n");
         }
         else if (command[0] == 'p' || command[0] == 'P')
         {
-            if (gamemodel.GetBench().size() >= 8)
+            if (gamemodel.GetBench().IsFull())
             {
                 std::cout << "Bench is full.\n";
                 continue;
@@ -237,9 +246,13 @@ void GameController::VisitFormation()
     }
 }
 
-bool GameController::CanReceive(Tower::UnitId) const
+bool GameController::CanReceive(Tower::UnitId id) const
 {
-    return gamemodel.GetBench().size() < 8;
+    // ベンチに空きがあるか、買った瞬間に合成が成立するなら受け取れる。
+    return !gamemodel.GetBench().IsFull() ||
+           Synthesis::CanSynthesizeWith(gamemodel.GetParty(),
+                                        gamemodel.GetBench(),
+                                        static_cast<int>(id));
 }
 
 void GameController::SyncGold(int before, int after)
